@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Homework Service</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #000;
+      color: white;
+      font-family: Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      position: absolute;
+      top: 8px;
+      width: 100%;
+      text-align: center;
+      font-family: 'Fredoka One', cursive;
+      font-size: 28px;
+      z-index: 10;
+    }
+
+    .city {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(60, 1fr);
+      grid-template-rows: repeat(30, 1fr);
+      opacity: 0.6;
+      filter: blur(1px);
+    }
+
+    .dot {
+      width: 2px;
+      height: 2px;
+      background: rgba(180, 200, 255, 0.25);
+      border-radius: 50%;
+      margin: auto;
+    }
+
+    .overlay {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.85);
+      z-index: 2;
+    }
+
+    .rain {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .drop {
+      position: absolute;
+      width: 1px;
+      height: 18px;
+      background: rgba(180,200,255,0.18);
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      from { transform: translateY(-20px); }
+      to { transform: translateY(100vh); }
+    }
+
+    .glass {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      backdrop-filter: blur(6px);
+      background: rgba(255,255,255,0.03);
+      z-index: 4;
+    }
+
+    .content {
+      position: relative;
+      z-index: 5;
+      padding-top: 110px;
+      padding-bottom: 100px;
+    }
+
+    .box {
+      width: 70%;
+      margin: 35px auto;
+      padding: 22px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .cta {
+      width: 50%;
+      margin: 70px auto;
+      padding: 28px;
+      text-align: center;
+      background: rgba(120,160,255,0.15);
+      border-radius: 15px;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* LOGIN */
+    .login {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.92);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 20;
+    }
+
+    .login-box {
+      width: 320px;
+      padding: 25px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    input {
+      width: 90%;
+      padding: 10px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 8px;
+    }
+
+    button {
+      width: 95%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(120,160,255,0.3);
+      color: white;
+      cursor: pointer;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<h1>Welcome to the homework service</h1>
+
+<div class="city" id="city"></div>
+<div class="overlay"></div>
+<div class="rain" id="rain"></div>
+<div class="glass"></div>
+
+<!-- LOGIN -->
+<div class="login" id="login">
+  <div class="login-box">
+
+    <h2 id="title">Sign In</h2>
+
+    <input id="user" placeholder="Username">
+    <input id="pass" type="password" placeholder="Password">
+
+    <button onclick="auth()">Continue</button>
+
+    <button onclick="toggle()">
+      Switch Sign In / Sign Up
+    </button>
+
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <div class="box">
+    <h2>What is a homework service?</h2>
+    <p>A service that helps you understand your schoolwork step-by-step.</p>
+  </div>
+
+  <div class="box">
+    <h2>How does it work?</h2>
+    <p>You submit work and get explanations and guidance.</p>
+  </div>
+
+  <div class="box">
+    <h2>What type of homework can you upload?</h2>
+    <p>Digital homework only — NOT handwritten homework.</p>
+  </div>
+
+  <div class="box">
+    <h2>Response time</h2>
+    <p>We aim to respond within 1 hour.</p>
+  </div>
+
+  <div class="box">
+    <h2>How do I use this service?</h2>
+    <p>Scroll, read, and click Get Started.</p>
+  </div>
+
+  <div class="cta" onclick="openLogin()">
+    Get Started
+  </div>
+
+</div>
+
+<script>
+
+  /* CITY */
+  const city = document.getElementById("city");
+  for (let i = 0; i < 1800; i++) {
+    let d = document.createElement("div");
+    d.classList.add("dot");
+    city.appendChild(d);
+  }
+
+  /* RAIN */
+  const rain = document.getElementById("rain");
+  for (let i = 0; i < 250; i++) {
+    let drop = document.createElement("div");
+    drop.classList.add("drop");
+
+    drop.style.left = Math.random() * 100 + "vw";
+    drop.style.animationDuration = (0.4 + Math.random()) + "s";
+
+    rain.appendChild(drop);
+  }
+
+  /* LOGIN LOGIC */
+  let mode = "signin";
+
+  function openLogin() {
+    document.getElementById("login").style.display = "flex";
+  }
+
+  function toggle() {
+    mode = mode === "signin" ? "signup" : "signin";
+    document.getElementById("title").innerText =
+      mode === "signin" ? "Sign In" : "Sign Up";
+  }
+
+  function auth() {
+    const u = document.getElementById("user").value;
+    const p = document.getElementById("pass").value;
+
+    if (!u || !p) return alert("Fill all fields");
+
+    if (mode === "signup") {
+      localStorage.setItem("user_" + u, p);
+      alert("Account created!");
+    } else {
+      if (localStorage.getItem("user_" + u) === p) {
+        document.getElementById("login").style.display = "none";
+      } else {
+        alert("Wrong login");
+      }
+    }
+  }
+
+</script>
+
+</body>
+</html>
